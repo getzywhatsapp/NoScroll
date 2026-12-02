@@ -36,32 +36,38 @@ the phone: no servers, no accounts, no data collected.
 2. Every push runs the **Build** workflow (Actions tab) on a cloud Mac and checks the code compiles.
    Public repos get unlimited free build minutes. Private repos get about 200 macOS minutes a month free.
 
-### Step 2: Put it on your iPhone (needs the $99/year Apple Developer Program)
-1. **Join** the Apple Developer Program at developer.apple.com.
-2. **Pick your bundle prefix**, e.g. `com.yourname.noscroll`.
-3. In **developer.apple.com → Certificates, Identifiers & Profiles → Identifiers**:
+### Step 2: Put it on YOUR iPhone (needs the $99/year Apple Developer Program, no approval wait)
+1. **Join** the Apple Developer Program at developer.apple.com/programs.
+2. **Request Family Controls distribution access now** (only needed later for TestFlight, but it's slow):
+   developer.apple.com/contact/request/family-controls-distribution. Request it for all 4 bundle IDs below.
+3. **Pick your bundle prefix**, e.g. `com.yourname.noscroll`.
+4. In **developer.apple.com → Certificates, Identifiers & Profiles → Identifiers**:
    - Create an **App Group**: `group.com.yourname.noscroll`
    - Create 4 **App IDs**, each with the **App Groups** (pick the group above) and **Family Controls** capabilities:
-     - `com.yourname.noscroll`
-     - `com.yourname.noscroll.ShieldConfiguration`
-     - `com.yourname.noscroll.ShieldAction`
-     - `com.yourname.noscroll.ActivityMonitor`
-4. **Request Family Controls distribution access** from Apple for **each of the 4 App IDs**
-   (developer.apple.com/contact/request/family-controls-distribution). Without this, TestFlight builds can't use
-   Screen Time. Approval can take days to a few weeks, so do it first.
-5. In **App Store Connect → Apps → +**, create the app using bundle ID `com.yourname.noscroll`.
-6. In **App Store Connect → Users and Access → Integrations → App Store Connect API**, create a key with
-   the **Admin** role. Download the `.p8` file (you can only download it once). Note the Key ID and Issuer ID.
-7. In your GitHub repo → **Settings → Secrets and variables → Actions**, add:
+     `com.yourname.noscroll`, `com.yourname.noscroll.ShieldConfiguration`,
+     `com.yourname.noscroll.ShieldAction`, `com.yourname.noscroll.ActivityMonitor`
+5. In **App Store Connect → Users and Access → Integrations → App Store Connect API**, create a key with the
+   **Admin** role. Download the `.p8` file (only possible once). Note the Key ID and Issuer ID.
+6. In this GitHub repo → **Settings → Secrets and variables → Actions**, add:
    - Secrets: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (paste the whole .p8 file contents),
-     `TEAM_ID` (from developer.apple.com → Membership)
+     `TEAM_ID` (developer.apple.com → Membership details)
    - Variable: `BUNDLE_PREFIX` = `com.yourname.noscroll`
-8. **Actions → Build → Run workflow** with "Upload to TestFlight" checked.
-9. After about 10–30 minutes the build appears in App Store Connect → TestFlight. Add yourself as an
-   internal tester, install the **TestFlight** app on your iPhone, and install NoScroll.
+7. In this GitHub repo → **Settings → Pages → Source**: choose **GitHub Actions**.
+8. **Find your iPhone's UDID** (a long ID Apple uses to recognize your phone). Without a Mac, either plug it into a
+   Windows PC with the Apple Devices app / iTunes, or use a UDID website such as udid.tech in Safari
+   (it installs a temporary profile you can delete afterwards).
+9. **Actions → Build → Run workflow**: mode = `phone`, paste your UDID into `register_udid`.
+   (Next time, leave `register_udid` empty.)
+10. When it finishes, open **https://YOUR-GITHUB-NAME.github.io/NoScroll/** in Safari on your iPhone → **Install**.
+11. First time only: **Settings → Privacy & Security → Developer Mode → On** (the iPhone restarts), then open NoScroll.
 
-To share with friends and family: add them as **external testers** in TestFlight (up to 10,000). The first
-external build gets a quick review by Apple.
+### Step 3: Share with friends and family (after Apple approves Family Controls)
+1. In **App Store Connect → Apps → +**, create the app using bundle ID `com.yourname.noscroll`.
+2. **Actions → Build → Run workflow**: mode = `testflight`.
+3. After about 10–30 minutes the build appears in App Store Connect → TestFlight. Add testers (up to 10,000).
+   They install the **TestFlight** app and get NoScroll from there. The first external build gets a quick Apple review.
+
+Note: "phone" builds only install on iPhones registered in step 9 (up to 100 per year) and last about a year.
 
 ## Known limits (v1)
 - Unlocking unlocks **all** paused apps at once for the unlock time.
