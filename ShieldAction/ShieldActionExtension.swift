@@ -1,3 +1,4 @@
+import Foundation
 import ManagedSettings
 
 /// Handles taps on the pause screen's buttons.
